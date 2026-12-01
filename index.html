@@ -224,7 +224,7 @@ html,body{font-size:17px;font-weight:500;font-stretch:106%}
 #cform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #cform input[type=text]{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:var(--ink);font:600 16px "Archivo",system-ui,sans-serif}
 #cform input[type=text]::placeholder{color:var(--mute);opacity:.8}
-#cref{margin:0;font-size:15px;color:var(--lime);max-width:none}
+#cref,#cmsg{margin:0;font-size:15px;color:var(--lime);max-width:none}#cmsg:empty{display:none}#chp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}#cform fieldset.need legend{color:var(--lime)}#cform fieldset.need{animation:cshake .4s}@keyframes cshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #end .lines{pointer-events:auto;margin:18px auto 0;font-size:15.5px;color:var(--mute);max-width:none;line-height:1.9}
 #end .lines a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(127,255,0,.6);white-space:nowrap}
 #end small{margin-top:16px}
@@ -276,12 +276,15 @@ html,body{font-size:17px;font-weight:500;font-stretch:106%}
     <p>Marca dos cosas y escríbenos. Te mostramos cómo se vería tu web antes de cobrarte un dólar.</p>
     <form id="cform" onsubmit="return false">
       <fieldset><legend>¿Cómo nos conseguiste?</legend><label><input type="radio" name="src" value="Instagram"><span>Instagram</span></label><label><input type="radio" name="src" value="TikTok"><span>TikTok</span></label><label><input type="radio" name="src" value="Recomendación"><span>Recomendación</span></label><label><input type="radio" name="src" value="Google"><span>Google</span></label><label><input type="radio" name="src" value="Otro"><span>Otro</span></label></fieldset>
+      <input id="csrc" type="text" maxlength="60" placeholder="¿Dónde nos viste? Cuéntanos" aria-label="Dónde nos viste" hidden>
       <fieldset><legend>¿Qué necesitas?</legend><label><input type="radio" name="need" value="Página web"><span>Página web</span></label><label><input type="radio" name="need" value="Web 3D"><span>Web 3D</span></label><label><input type="radio" name="need" value="Tienda o carta"><span>Tienda o carta</span></label><label><input type="radio" name="need" value="Sistema"><span>Sistema</span></label><label><input type="radio" name="need" value="No sé aún"><span>No sé aún</span></label></fieldset>
-      <div class="two"><input id="cname" type="text" autocomplete="organization" placeholder="Tu nombre o negocio" aria-label="Tu nombre o negocio"><input id="ccity" type="text" autocomplete="address-level2" placeholder="Tu ciudad" aria-label="Tu ciudad"></div>
+      <div class="two"><input id="cname" type="text" maxlength="50" autocomplete="organization" placeholder="Tu nombre o negocio" aria-label="Tu nombre o negocio"><input id="ccity" type="text" maxlength="40" autocomplete="address-level2" placeholder="Tu ciudad" aria-label="Tu ciudad"></div>
+      <input id="chp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p id="cref" hidden></p>
+      <p id="cmsg" role="status" aria-live="polite"></p>
     </form>
-    <div class="row"><a class="pill" data-wa="0" href="https://wa.me/584221472891" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a><a class="pill ghost" href="#" id="again">Ver las webs otra vez</a></div>
-    <p class="lines">Líneas: <a data-wa="0" href="https://wa.me/584221472891" target="_blank" rel="noopener">+58 422 1472891</a> · <a data-wa="1" href="https://wa.me/584122509756" target="_blank" rel="noopener">+58 412 2509756</a> · <a data-wa="2" href="https://wa.me/584127484746" target="_blank" rel="noopener">+58 412 7484746</a> · <a data-wa="3" href="https://wa.me/584242110728" target="_blank" rel="noopener">+58 424 2110728</a><br>Correo: <a href="mailto:hola@nvstudio.pro">hola@nvstudio.pro</a></p>
+    <div class="row"><a class="pill" data-wa="0" href="#contacto" rel="noopener">Escríbenos por WhatsApp →</a><a class="pill ghost" href="#" id="again">Ver las webs otra vez</a></div>
+    <p class="lines">Líneas: <a data-wa="0" href="#contacto" rel="noopener">Línea 1</a> · <a data-wa="1" href="#contacto" rel="noopener">Línea 2</a> · <a data-wa="2" href="#contacto" rel="noopener">Línea 3</a> · <a data-wa="3" href="#contacto" rel="noopener">Línea 4</a><br>Correo: <a id="cmail" href="#contacto">ver correo</a></p>
     <small>© 2026 NVS Studio · Hecho a mano y con IA</small>
   </div>
 </section>
@@ -365,19 +368,46 @@ html,body{font-size:17px;font-weight:500;font-stretch:106%}
   pv.addEventListener('click', e => { if (e.target === pv) closePv(); });
   addEventListener('keydown', e => { if (!pv.classList.contains('on')) return; if (e.key === 'Escape') closePv(); if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
   const toEnd = e => { e && e.preventDefault(); closePv(); goTo(document.body.scrollHeight); };
-  // WhatsApp: el mensaje se arma con lo que marca el cliente, más fecha, hora y zona horaria
-  const WA = ['584221472891', '584122509756', '584127484746', '584242110728'];
+  // WhatsApp: el mensaje se arma con lo que marca el cliente, más fecha, hora y zona horaria.
+  // Filtros: los números no están escritos en el HTML (los bots que copian teléfonos no los ven), los campos se limpian
+  // (enlaces, teléfonos, correos, símbolos, groserías, texto repetido), hay un campo trampa para bots y un límite de envíos.
+  const WA = ['1982741224 85', '6579052214 85', '6474847214 85', '8270112424 85'].map(x => x.replace(' ', '').split('').reverse().join(''));
+  const waShow = n => '+' + n.slice(0, 2) + ' ' + n.slice(2, 5) + ' ' + n.slice(5);
+  const BAD = /\b(mierd|put[oa]|coñ|verg|maldit|maric|mamag|mmg|pendej|idiot|estupid|estúpid|imbecil|imbécil|hdp|fuck|shit|bitch)\w*/gi;
+  const clean = (v, n) => v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/https?:\/\/\S+|www\.\S+|\S+@\S+|\S+\.(com|net|org|ru|xyz|info|io|co|ly|me|gg|tk)\b\S*/gi, '').replace(/\+?\d[\d\s().-]{6,}\d/g, '').replace(/[<>{}\[\]|\\^`~*_#=]/g, '').replace(BAD, '').replace(/(.)\1{3,}/g, '$1$1').replace(/\s+/g, ' ').trim().slice(0, n);
   let refWeb = '';
+  const pick = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
   const waMsg = () => {
-    const pick = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || 'sin indicar';
-    const nm = $('cname').value.trim(), ct = $('ccity').value.trim(), now = new Date();
+    const nm = clean($('cname').value, 50), ct = clean($('ccity').value, 40), ot = clean($('csrc').value, 60), now = new Date();
     let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
-    let when = ''; try { when = now.toLocaleString('es-VE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Caracas' }) + ' (hora de Caracas)'; } catch (e) { when = now.toString(); }
-    return ['Hola NVS, les escribo desde su web.', '', '• Los conseguí por: ' + pick('src'), '• Lo que necesito: ' + pick('need'), refWeb ? '• Me gustó la web de: ' + refWeb : null, nm ? '• Nombre o negocio: ' + nm : null, '• Ubicación: ' + (ct || 'sin indicar') + (tz ? ' · zona horaria ' + tz : ''), '• Fecha y hora: ' + when].filter(l => l !== null).join('\n');
+    let when = '', ref = ''; try {
+      when = now.toLocaleString('es-VE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Caracas' }) + ' (hora de Caracas)';
+      const q = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now).forEach(x => q[x.type] = x.value); ref = 'NVS-' + q.day + q.month + '-' + q.hour + q.minute;
+    } catch (e) { when = now.toString(); }
+    const src = pick('src') || 'sin indicar';
+    return ['Hola NVS, les escribo desde su web.', '', '• Los conseguí por: ' + (src === 'Otro' && ot ? 'Otro (' + ot + ')' : src), '• Lo que necesito: ' + (pick('need') || 'sin indicar'), refWeb ? '• Me gustó la web de: ' + refWeb : null, nm ? '• Nombre o negocio: ' + nm : null, '• Ubicación: ' + (ct || 'sin indicar') + (tz ? ' · zona horaria ' + tz : ''), '• Fecha y hora: ' + when, ref ? '• Ref. web: ' + ref : null].filter(l => l !== null).join('\n');
   };
-  const waLinks = [...document.querySelectorAll('a[data-wa]')];
-  const waSync = () => { const t = encodeURIComponent(waMsg()); waLinks.forEach(a => a.href = 'https://wa.me/' + WA[+a.dataset.wa] + '?text=' + t); };
-  $('cform').addEventListener('input', waSync); waLinks.forEach(a => ['pointerdown', 'focus', 'click'].forEach(ev => a.addEventListener(ev, waSync))); waSync();
+  const waLinks = [...document.querySelectorAll('a[data-wa]')], cmsg = $('cmsg');
+  let human = false;
+  const say = t => { cmsg.textContent = t; typeof fitBox === 'function' && fitBox(); };
+  const waSync = () => { if (!human) return; const t = encodeURIComponent(waMsg()); waLinks.forEach(a => { a.href = 'https://wa.me/' + WA[+a.dataset.wa] + '?text=' + t; a.target = '_blank'; }); };
+  const reveal = e => { if (human || (e && !e.isTrusted)) return; human = true; waLinks.forEach(a => { if (!a.classList.contains('pill')) a.textContent = waShow(WA[+a.dataset.wa]); }); const m = $('cmail'), ad = ['hola', 'nvstudio.pro'].join('@'); m.textContent = ad; m.href = 'mailto:' + ad; waSync(); typeof fitBox === 'function' && fitBox(); };
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, reveal, { passive: true, capture: true }));
+  const sent = () => { try { return JSON.parse(localStorage.getItem('nvs_wa') || '[]').filter(t => Date.now() - t < 6e5); } catch (e) { return []; } };
+  const guard = e => {
+    const stop = t => { e.preventDefault(); t && say(t); };
+    if (!e.isTrusted || !human || $('chp').value || performance.now() < 2500) return stop('');
+    const miss = ['src', 'need'].filter(n => !pick(n));
+    document.querySelectorAll('#cform fieldset').forEach((f, i) => { f.classList.remove('need'); if (miss.includes(['src', 'need'][i])) { void f.offsetWidth; f.classList.add('need'); } });
+    if (miss.length) return stop('Marca las dos opciones para armar tu mensaje.');
+    const log = sent(), last = log[log.length - 1] || 0;
+    if (Date.now() - last < 15000) return stop('Ya abrimos WhatsApp hace un momento. Si no se abrió, espera unos segundos y vuelve a tocar.');
+    if (log.length >= 4) return stop('Ya nos escribiste varias veces. Te respondemos por WhatsApp en cuanto podamos.');
+    waSync(); say(''); try { localStorage.setItem('nvs_wa', JSON.stringify(log.concat(Date.now()))); } catch (er) { }
+  };
+  waLinks.forEach(a => a.addEventListener('click', guard));
+  $('cmail').addEventListener('click', e => { if (!human) e.preventDefault(); });
+  $('cform').addEventListener('input', () => { const o = pick('src') === 'Otro', c = $('csrc'); if (c.hidden === o) { c.hidden = !o; o && c.focus({ preventScroll: true }); } document.querySelectorAll('#cform fieldset.need').forEach(f => f.classList.remove('need')); if (cmsg.textContent) say(''); else typeof fitBox === 'function' && fitBox(); waSync(); });
   $('pvc').onclick = e => { refWeb = P[cur][0]; const r = $('cref'); r.textContent = 'Referencia: ' + refWeb; r.hidden = false; waSync(); toEnd(e); }; $('toend').onclick = toEnd;
   $('home').onclick = $('again').onclick = e => { e.preventDefault(); goTo(0); };
 
